@@ -103,6 +103,158 @@
       padding: 5px 9px;
     }
     #showUiBtn:hover { opacity: 1; }
+
+    /* ====== UPLOAD UNLOCK POPUP MODAL ====== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 5, 10, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: #14141c;
+      border: 1px solid #2e2e40;
+      border-radius: 18px;
+      padding: 20px 18px 18px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+      position: relative;
+      animation: modalPop 0.22s ease;
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.93) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 50%;
+      background: #20202c;
+      border: 1px solid #323244;
+      color: #a1a1aa;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #f4f4f5;
+      margin-bottom: 4px;
+      padding-right: 28px;
+    }
+    .modal-sub {
+      font-size: 12.5px;
+      color: #a1a1aa;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+    .modal-progress {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .modal-bar {
+      flex: 1;
+      height: 5px;
+      border-radius: 99px;
+      background: #272736;
+      transition: background 0.25s ease;
+    }
+    .modal-bar.done {
+      background: linear-gradient(90deg, #8b5cf6, #10b981);
+    }
+    .step-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #1b1b26;
+      border: 1px solid #2b2b3d;
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+    }
+    .step-row.done {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.08);
+    }
+    .step-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #282838;
+      color: #c4b5fd;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-row.done .step-num {
+      background: #10b981;
+      color: #fff;
+    }
+    .step-text strong {
+      display: block;
+      font-size: 13px;
+      color: #f4f4f5;
+    }
+    .step-text span {
+      font-size: 11.5px;
+      color: #9ca3af;
+    }
+    .step-btn {
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #6d28d9, #7c3aed);
+      border: none;
+      color: #fff;
+      min-width: 84px;
+    }
+    .step-btn.done-btn {
+      background: #10b981;
+    }
+    .modal-choose-btn {
+      width: 100%;
+      margin-top: 6px;
+      padding: 11px;
+      font-size: 14px;
+      font-weight: 700;
+      border-radius: 11px;
+      border: none;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      display: none;
+    }
+    .modal-choose-btn.show { display: block; }
+    .modal-msg {
+      font-size: 12px;
+      color: #f59e0b;
+      text-align: center;
+      min-height: 16px;
+      margin-top: 8px;
+    }
   </style>
 </head>
 <body>
@@ -110,7 +262,7 @@
 
   <div class="controls-wrap" id="controlsWrap">
     <div class="toolbar">
-      <button id="uploadBtn">🔒 Upload Photo (0/2)</button>
+      <button id="uploadBtn">Upload Photo</button>
       <input type="file" id="upload" accept="image/*" />
       <button id="replayBtn">Replay Intro</button>
       <button id="eyeBtn">Set Eyes (Blink)</button>
@@ -133,10 +285,49 @@
       </div>
     </div>
 
-    <div id="status">Photo upload karne ke liye 'Upload Photo' par tap karein (2 steps).</div>
+    <div id="status">Photo upload karne ke liye 'Upload Photo' par tap karein.</div>
   </div>
 
   <canvas id="canvas"></canvas>
+
+  <!-- UPLOAD PHOTO 2-AD UNLOCK POPUP -->
+  <div class="modal-overlay" id="uploadModal">
+    <div class="modal-card">
+      <button class="modal-close" id="closeModalBtn" aria-label="Close">×</button>
+      <div class="modal-title">Unlock Photo Upload</div>
+      <div class="modal-sub">Apni photo upload karne ke liye neeche diye gaye 2 chhote ads complete karein.</div>
+
+      <div class="modal-progress">
+        <div class="modal-bar" id="upBar1"></div>
+        <div class="modal-bar" id="upBar2"></div>
+      </div>
+
+      <div class="step-row" id="upRow1">
+        <div class="step-info">
+          <div class="step-num" id="upNum1">1</div>
+          <div class="step-text">
+            <strong>Ad 1</strong>
+            <span id="upSub1">Tap karke complete karein</span>
+          </div>
+        </div>
+        <button class="step-btn" id="upBtn1">Watch Ad</button>
+      </div>
+
+      <div class="step-row" id="upRow2">
+        <div class="step-info">
+          <div class="step-num" id="upNum2">2</div>
+          <div class="step-text">
+            <strong>Ad 2</strong>
+            <span id="upSub2">Pehle Ad 1 complete karein</span>
+          </div>
+        </div>
+        <button class="step-btn" id="upBtn2" disabled>Locked</button>
+      </div>
+
+      <button class="modal-choose-btn" id="choosePhotoBtn">Select Photo from Gallery</button>
+      <div class="modal-msg" id="modalMsg"></div>
+    </div>
+  </div>
 
   <script>
     // ====== TELEGRAM MINI APP INIT ======
@@ -163,8 +354,24 @@
     const speedSlider = document.getElementById("speedSlider");
     const statusEl = document.getElementById("status");
 
+    // Modal Elements
+    const uploadModal = document.getElementById("uploadModal");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const upBar1 = document.getElementById("upBar1");
+    const upBar2 = document.getElementById("upBar2");
+    const upRow1 = document.getElementById("upRow1");
+    const upRow2 = document.getElementById("upRow2");
+    const upNum1 = document.getElementById("upNum1");
+    const upNum2 = document.getElementById("upNum2");
+    const upSub1 = document.getElementById("upSub1");
+    const upSub2 = document.getElementById("upSub2");
+    const upBtn1 = document.getElementById("upBtn1");
+    const upBtn2 = document.getElementById("upBtn2");
+    const choosePhotoBtn = document.getElementById("choosePhotoBtn");
+    const modalMsg = document.getElementById("modalMsg");
+
     // ====== MONETAG AD UNLOCK STATE ======
-    const UPLOAD_ADS_REQUIRED = 2;  // 2 Rewarded Popup ads
+    const UPLOAD_ADS_REQUIRED = 2;  // 2 Rewarded Popup ads (inside popup modal)
     const RECORD_ADS_REQUIRED = 2;  // 2 Rewarded Interstitial ads
     const CLARITY_ADS_REQUIRED = 1; // 1 Rewarded Interstitial ad
 
@@ -173,17 +380,18 @@
     let clarityAdsDone = 0;
     let isAdBusy = false;
 
-    function runMonetagAd(type, onSuccess) {
+    function runMonetagAd(type, onSuccess, onError) {
       if (isAdBusy) return;
       if (typeof window.show_12350296 !== "function") {
-        statusEl.textContent = "Telegram Mini App mein open karke dobara try karein.";
+        const msg = "Telegram Mini App mein open karke dobara try karein.";
+        if (onError) onError(msg);
+        else statusEl.textContent = msg;
         return;
       }
 
       isAdBusy = true;
       uploadBtn.disabled = true;
       recordBtn.disabled = true;
-      statusEl.textContent = "Loading...";
 
       const adPromise =
         type === "pop"
@@ -201,34 +409,128 @@
           isAdBusy = false;
           uploadBtn.disabled = false;
           recordBtn.disabled = false;
-          statusEl.textContent = "Ad complete nahi hua — dobara tap karein.";
+          const msg = "Ad complete nahi hua — dobara tap karein.";
+          if (onError) onError(msg);
+          else statusEl.textContent = msg;
         });
     }
 
-    // 1. UPLOAD PHOTO (2 Rewarded Popup ads)
+    function updateUploadModalUI() {
+      // Step 1 UI
+      if (uploadAdsDone >= 1) {
+        upBar1.classList.add("done");
+        upRow1.classList.add("done");
+        upNum1.textContent = "✓";
+        upSub1.textContent = "Completed";
+        upBtn1.textContent = "Done ✓";
+        upBtn1.classList.add("done-btn");
+        upBtn1.disabled = true;
+      } else {
+        upBtn1.textContent = isAdBusy ? "Loading..." : "Watch Ad";
+        upBtn1.disabled = isAdBusy;
+      }
+
+      // Step 2 UI
+      if (uploadAdsDone >= 2) {
+        upBar2.classList.add("done");
+        upRow2.classList.add("done");
+        upNum2.textContent = "✓";
+        upSub2.textContent = "Completed";
+        upBtn2.textContent = "Done ✓";
+        upBtn2.classList.add("done-btn");
+        upBtn2.disabled = true;
+        choosePhotoBtn.classList.add("show");
+        uploadBtn.classList.add("unlocked");
+        modalMsg.textContent = "";
+      } else if (uploadAdsDone === 1) {
+        upSub2.textContent = "Last step — tap karke unlock karein";
+        upBtn2.textContent = isAdBusy ? "Loading..." : "Watch Ad";
+        upBtn2.disabled = isAdBusy;
+      } else {
+        upSub2.textContent = "Pehle Ad 1 complete karein";
+        upBtn2.textContent = "Locked";
+        upBtn2.disabled = true;
+      }
+    }
+
+    function openUploadModal() {
+      modalMsg.textContent = "";
+      updateUploadModalUI();
+      uploadModal.classList.add("show");
+    }
+
+    function closeUploadModal() {
+      if (isAdBusy) return;
+      uploadModal.classList.remove("show");
+    }
+
+    // 1. UPLOAD PHOTO BUTTON -> OPENS 2-AD POPUP MODAL
     uploadBtn.addEventListener("click", () => {
       if (uploadAdsDone >= UPLOAD_ADS_REQUIRED) {
+        upload.value = "";
         upload.click();
         return;
       }
+      openUploadModal();
+    });
 
-      runMonetagAd("pop", () => {
-        uploadAdsDone++;
-        if (uploadAdsDone < UPLOAD_ADS_REQUIRED) {
-          uploadBtn.textContent = `🔒 Upload Photo (${uploadAdsDone}/${UPLOAD_ADS_REQUIRED})`;
-          statusEl.textContent = `${uploadAdsDone}/${UPLOAD_ADS_REQUIRED} complete! Ek aur baar 'Upload Photo' tap karein.`;
-        } else {
-          uploadBtn.textContent = "Upload Photo";
-          uploadBtn.classList.add("unlocked");
-          statusEl.textContent = "Upload unlock ho gaya! Photo select karein (agar picker na khule toh dobara tap karein).";
-          upload.click();
+    closeModalBtn.addEventListener("click", closeUploadModal);
+    uploadModal.addEventListener("click", (e) => {
+      if (e.target === uploadModal) closeUploadModal();
+    });
+
+    // Modal Ad 1 (Rewarded Popup)
+    upBtn1.addEventListener("click", () => {
+      if (uploadAdsDone !== 0 || isAdBusy) return;
+      modalMsg.textContent = "";
+      upBtn1.textContent = "Loading...";
+      upBtn1.disabled = true;
+
+      runMonetagAd(
+        "pop",
+        () => {
+          uploadAdsDone = 1;
+          updateUploadModalUI();
+        },
+        (err) => {
+          modalMsg.textContent = err;
+          updateUploadModalUI();
         }
-      });
+      );
+    });
+
+    // Modal Ad 2 (Rewarded Popup)
+    upBtn2.addEventListener("click", () => {
+      if (uploadAdsDone !== 1 || isAdBusy) return;
+      modalMsg.textContent = "";
+      upBtn2.textContent = "Loading...";
+      upBtn2.disabled = true;
+
+      runMonetagAd(
+        "pop",
+        () => {
+          uploadAdsDone = 2;
+          updateUploadModalUI();
+          statusEl.textContent = "Upload unlock ho gaya! Ab photo select karein.";
+        },
+        (err) => {
+          modalMsg.textContent = err;
+          updateUploadModalUI();
+        }
+      );
+    });
+
+    // Final Choose Photo button inside Modal (direct user tap -> gallery opens reliably)
+    choosePhotoBtn.addEventListener("click", () => {
+      uploadModal.classList.remove("show");
+      upload.value = "";
+      upload.click();
     });
 
     // 2. PHOTO CLARITY (1 Rewarded Interstitial ad)
     clarityBox.addEventListener("click", () => {
-      if (clarityAdsDone >= CLARITY_ADS_REQUIRED) return;
+      if (clarityAdsDone >= CLARITY_ADS_REQUIRED || isAdBusy) return;
+      statusEl.textContent = "Loading...";
 
       runMonetagAd("interstitial", () => {
         clarityAdsDone++;
@@ -650,6 +952,7 @@
         return;
       }
 
+      statusEl.textContent = "Loading...";
       runMonetagAd("interstitial", () => {
         recordAdsDone++;
         if (recordAdsDone < RECORD_ADS_REQUIRED) {
